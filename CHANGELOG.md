@@ -4,7 +4,7 @@ Each `## <version>` section is used as the top of that release's notes by
 `.github/workflows/release.yml` (the tag `v0.2.2` picks up `## 0.2.2`).
 Add the section before pushing the tag.
 
-## Unreleased
+## 0.2.5
 
 - **Optional GPS position.** A new ◎ button in the right-hand controls finds
   you with the phone's GPS and centres the map; "Start route here" uses it as
@@ -27,6 +27,14 @@ Add the section before pushing the tag.
   background**, and are re-planned when you come back. Points tapped while the
   map data was still loading are routed as soon as it is ready.
 - Map label fonts are unpacked once per install instead of on every launch.
+- **3D button.** One tap in the right-hand controls flips between the tilted 3D
+  view and the flat bird's-eye view.
+- **The map opens on Kottbusser Tor**, where the AI-monitored zone is.
+- **GPS fix is more patient.** The one-shot position now waits up to 90 s, so a
+  cold start outdoors can still get a fix.
+- **Nightly builds survive Geofabrik moving the Berlin extract**, with a
+  checksum-verified fallback clipped to Berlin's boundary, and retry the map
+  data step instead of skipping a build.
 
 ## 0.2.4
 
