@@ -529,7 +529,7 @@ enum class AvoidanceLevel(val label: String, val lambda: Double) {
  * How long to wait for a GPS fix. A cold start outdoors usually lands well
  * inside this; indoors it may never come, so give up and say why.
  */
-private const val LOCATE_TIMEOUT_MS = 30_000L
+private const val LOCATE_TIMEOUT_MS = 90_000L
 
 /**
  * The area the bundled data covers (the bbox `scripts/fetch_cameras.sh`
