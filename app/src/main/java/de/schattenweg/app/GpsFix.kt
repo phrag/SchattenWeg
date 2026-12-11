@@ -99,30 +99,30 @@ internal object GpsFix {
     @SuppressLint("MissingPermission")
     private suspend fun awaitFix(context: Context, lm: LocationManager): Location? =
         suspendCancellableCoroutine { cont ->
-                val listener = object : LocationListener {
-                    override fun onLocationChanged(location: Location) {
-                        lm.removeUpdates(this)
-                        if (cont.isActive) cont.resume(location)
-                    }
-
-                    override fun onProviderDisabled(provider: String) {
-                        lm.removeUpdates(this)
-                        if (cont.isActive) cont.resume(null)
-                    }
-
-                    override fun onProviderEnabled(provider: String) = Unit
-
-                    @Deprecated("Required on API 29, where it is abstract")
-                    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) =
-                        Unit
+            val listener = object : LocationListener {
+                override fun onLocationChanged(location: Location) {
+                    lm.removeUpdates(this)
+                    if (cont.isActive) cont.resume(location)
                 }
-                cont.invokeOnCancellation { lm.removeUpdates(listener) }
-                lm.requestLocationUpdates(
-                    LocationManager.GPS_PROVIDER,
-                    0L,
-                    0f,
-                    listener,
-                    Looper.getMainLooper(),
-                )
+
+                override fun onProviderDisabled(provider: String) {
+                    lm.removeUpdates(this)
+                    if (cont.isActive) cont.resume(null)
+                }
+
+                override fun onProviderEnabled(provider: String) = Unit
+
+                @Deprecated("Required on API 29, where it is abstract")
+                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) =
+                    Unit
             }
+            cont.invokeOnCancellation { lm.removeUpdates(listener) }
+            lm.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER,
+                0L,
+                0f,
+                listener,
+                Looper.getMainLooper(),
+            )
+        }
 }
