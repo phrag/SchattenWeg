@@ -179,6 +179,12 @@ private const val POSITION_ZOOM = 16.0
 /** Berlin, Alexanderplatz — where the map opens. */
 private val BERLIN = LatLng(52.5216, 13.4127)
 
+/** Where the map opens: the Kottbusser Tor AI-video zone (centre matches `zones.rs`). */
+private val KOTTBUSSER_TOR = LatLng(52.4990, 13.4178)
+
+/** Opening zoom: the 150 m zone circle fills the view. */
+private const val START_ZOOM = 16.0
+
 /** Where the in-app credit points: the project on GitHub. */
 private const val PROJECT_URL = "https://github.com/phrag/SchattenWeg"
 
@@ -600,8 +606,8 @@ fun MapScreen(viewModel: RouteViewModel = viewModel()) {
                     // Two-finger tilt is what makes 3D buildings readable.
                     map.uiSettings.isTiltGesturesEnabled = true
                     map.cameraPosition = CameraPosition.Builder()
-                        .target(BERLIN)
-                        .zoom(14.0)
+                        .target(KOTTBUSSER_TOR)
+                        .zoom(START_ZOOM)
                         .tilt(TILT_3D_DEG)
                         .build()
 

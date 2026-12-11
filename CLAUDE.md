@@ -88,7 +88,7 @@ self-defeating.** So everything sensitive is on-device.
   the ◎ button in the right-hand control column is the only place the
   permission is requested (never at launch). `GPS_PROVIDER` only — not
   `NETWORK_PROVIDER` (Wi-Fi/cell lookups can go through a vendor server).
-  `getCurrentLocation` on API 30+, a single-fix listener on API 29, 30 s
+  a single-fix listener on every API level (`getCurrentLocation` quits after ~30 s, too short for a cold start), 90 s
   timeout, cancelled on `ON_STOP`; no tracking, no background location, no
   foreground service. Precise is required: approximate-only gets an
   explanation, not a fuzzy dot. A fix outside the Berlin bbox is discarded
