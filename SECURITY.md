@@ -112,6 +112,9 @@ any pushed key as burned.
 - Nightly and `main` builds also pull the camera nodes live from Overpass
   (`LIVE_CAMERAS=1`). That data has no integrity check beyond a plausibility
   test (fewer than half the extract's cameras falls back to the extract).
+  Attempts rotate through three public Overpass instances (overpass-api.de,
+  overpass.private.coffee, overpass.kumi.systems), so each is another host
+  whose answer is trusted that far; set `OVERPASS_URL` to pin one.
   Tagged (Stable) builds keep the extract's cameras.
 - The map data pipeline (Geofabrik, Overpass, the Planetiler download) is the
   only part of the project that talks to data hosts, and it runs on a build

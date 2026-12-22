@@ -39,7 +39,10 @@
 #                           kept and the build carries on. Off by default; the
 #                           nightly/main/manual release builds turn it on, tagged
 #                           (Stable) releases do not.
-#   OVERPASS_URL=<url>      use a different Overpass endpoint
+#   OVERPASS_URL="<url> ..." use different Overpass endpoint(s), space-separated;
+#                           attempts rotate through them, so one mirror being
+#                           down (or refusing the runner) doesn't cost the
+#                           live cameras
 #
 # Camera freshness: cameras are OSM nodes carried inside the extract, so "latest
 # cameras" just means "latest extract". A clean checkout has no cached extract
@@ -76,7 +79,10 @@ CLIP_TO_BERLIN="${CLIP_TO_BERLIN:-0}"
 ROUTING="$DATA/berlin-routing.osm.pbf"
 TILES="$DATA/berlin.pmtiles"
 
-OVERPASS_URL="${OVERPASS_URL:-https://overpass-api.de/api/interpreter}"
+# Public instances, tried in turn (attempt 1 -> first, 2 -> second, ...): the main
+# one has refused connections or returned 502/504 from GitHub runners on several
+# nights, which silently cost the live cameras.
+OVERPASS_URL="${OVERPASS_URL:-https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://overpass.kumi.systems/api/interpreter}"
 # Overpass asks API users to identify themselves; this tells its operators who
 # to contact and lets them rate-limit us specifically rather than everybody.
 USER_AGENT="schattenweg-build/1.0 (+https://github.com/phrag/SchattenWeg; one query per build)"
@@ -386,16 +392,19 @@ count_xml_nodes() { grep -c '^[[:space:]]*<node ' "$1" || true; }
 # exponential backoff on failure/overload; prints the data timestamp (Overpass'
 # osm_base, i.e. how fresh its database is) to stdout on success.
 fetch_live_cameras() {
-    local out="$1" attempt=1 delay=10 code rc base
+    local out="$1" attempt=1 delay=10 code rc base url
+    local -a urls
+    read -r -a urls <<< "$OVERPASS_URL"
     local query='[out:xml][timeout:180];
 area["boundary"="administrative"]["admin_level"="4"]["name"="Berlin"]->.b;
 node["man_made"="surveillance"](area.b);
 out meta;'
     while (( attempt <= 4 )); do
         rc=0
+        url="${urls[$(( (attempt - 1) % ${#urls[@]} ))]}"
         code=$(curl -sS --max-time 240 --connect-timeout 20 \
             -A "$USER_AGENT" --data-urlencode "data=$query" \
-            -w '%{http_code}' -o "$out" "$OVERPASS_URL") || rc=$?
+            -w '%{http_code}' -o "$out" "$url") || rc=$?
         # A 200 can still carry a runtime error (timeout, out of memory) as a
         # <remark>; a truncated body lacks the closing tag.
         if (( rc == 0 )) && [[ "$code" == "200" ]] \
@@ -408,7 +417,7 @@ out meta;'
             fi
             echo "  Overpass answered without a data timestamp" >&2
         else
-            echo "  Overpass attempt $attempt failed (curl $rc, HTTP ${code:-none})" >&2
+            echo "  Overpass attempt $attempt failed on ${url#https://} (curl $rc, HTTP ${code:-none})" >&2
         fi
         if (( attempt < 4 )); then
             echo "  retrying in ${delay}s" >&2
